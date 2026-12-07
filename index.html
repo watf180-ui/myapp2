@@ -1196,5 +1196,34 @@ function exitApp(){
       navigator.serviceWorker.register('./sw.js');
     });
   }
+  <!-- مؤشر حالة الاتصال بالإنترنت -->
+<div id="net-status-badge" style="position:fixed; bottom:14px; left:14px; z-index:9999; display:flex; align-items:center; gap:6px; padding:5px 12px; border-radius:20px; font-family:sans-serif; font-size:12px; font-weight:bold; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.2); pointer-events:none; transition:background-color 0.3s ease;">
+  <span id="net-status-dot" style="width:8px; height:8px; border-radius:50%;"></span>
+  <span id="net-status-text"></span>
+</div>
+
+<script>
+  (function () {
+    const badge = document.getElementById('net-status-badge');
+    const dot = document.getElementById('net-status-dot');
+    const text = document.getElementById('net-status-text');
+
+    function updateNetworkStatus() {
+      if (navigator.onLine) {
+        badge.style.backgroundColor = 'rgba(22, 163, 74, 0.92)';
+        dot.style.backgroundColor = '#bbf7d0';
+        text.textContent = 'متصل بالإنترنت';
+      } else {
+        badge.style.backgroundColor = 'rgba(217, 119, 6, 0.95)';
+        dot.style.backgroundColor = '#fef08a';
+        text.textContent = 'وضع الأوفلاين';
+      }
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    updateNetworkStatus();
+  })();
+</script>
 </body>
 </html>
