@@ -1190,6 +1190,11 @@ function exitApp(){
 }
 
 (function(){const c=window.Capacitor;if(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins.App)c.Plugins.App.addListener('backButton',()=>{if($('#sheet').classList.contains('open'))closeSheet();else if(tab!=='home')go('home');else toast('للخروج من التطبيق استخدم زر الخروج ⏻')})})();
-</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
 </body>
 </html>
