@@ -1186,6 +1186,10 @@ function exitApp(){
     document.body.appendChild(o);
   },300);
 }
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
 </script>
 </body>
 </html>
