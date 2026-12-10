@@ -840,6 +840,103 @@
             margin-top: 3px;
         }
 
+        /* Instant Undo Toast */
+        .undo-toast {
+            position: fixed;
+            bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%) translateY(24px);
+            width: calc(100% - 28px);
+            max-width: 412px;
+            background: #1e293b;
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 12px 14px 14px 14px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 250;
+            opacity: 0;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.dark-mode .undo-toast {
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+        }
+
+        .undo-toast.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .undo-toast-info {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .undo-toast-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.95rem;
+        }
+
+        .undo-toast-text {
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .undo-toast-btn {
+            background: var(--primary-blue);
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.14s ease, background 0.18s ease;
+        }
+
+        .undo-toast-btn:active {
+            transform: scale(0.93);
+        }
+
+        .undo-toast-progress {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            height: 3.5px;
+            width: 100%;
+            background: var(--primary-blue);
+            transform-origin: right center;
+        }
+
+        @keyframes undoCountdown {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+
         /* Side Drawer */
         .drawer-overlay {
             position: fixed;
@@ -1762,6 +1859,16 @@
     </button>
 </nav>
 
+<!-- Instant Undo Toast -->
+<div class="undo-toast" id="undo-toast" role="status" aria-live="polite">
+    <div class="undo-toast-info">
+        <div class="undo-toast-icon">🗑️</div>
+        <div class="undo-toast-text" id="undo-toast-text">تم حذف المعاملة</div>
+    </div>
+    <button type="button" class="undo-toast-btn" onclick="undoDeleteTransaction()">تراجع ↩️</button>
+    <div class="undo-toast-progress" id="undo-toast-progress"></div>
+</div>
+
 <!-- Modals -->
 <div class="modal" id="wallet-transfer-modal" onclick="closeModalOnOutsideClick(event, 'wallet-transfer-modal')">
     <div class="modal-content">
@@ -2445,7 +2552,32 @@
     if (!Object.keys(monthlyBudgets).length && monthlyBudget > 0) { monthlyBudgets[currentMonthStr] = monthlyBudget; monthlyBudget = 0; }
 
     let isDarkMode = (() => { try { return localStorage.getItem('my_theme') === 'dark'; } catch { return false; } })();
-    let hideBalances = (() => { try { return localStorage.getItem('my_hide_balances') === 'true'; } catch { return false; } })();
+    const PRIVACY_AUTO_HIDE_MS = 5 * 60 * 1000; // 5 دقائق
+    let privacyAutoHideTimer = null;
+    let privacyRevealedAt = (() => {
+        try {
+            const raw = localStorage.getItem('my_privacy_reveal_at');
+            const num = Number(raw);
+            return Number.isFinite(num) && num > 0 ? num : null;
+        } catch {
+            return null;
+        }
+    })();
+    let hideBalances = (() => {
+        try {
+            const storedHidden = localStorage.getItem('my_hide_balances') === 'true';
+            if (storedHidden) return true;
+            if (privacyRevealedAt && (Date.now() - privacyRevealedAt >= PRIVACY_AUTO_HIDE_MS)) {
+                localStorage.setItem('my_hide_balances', 'true');
+                localStorage.removeItem('my_privacy_reveal_at');
+                privacyRevealedAt = null;
+                return true;
+            }
+            return false;
+        } catch {
+            return false;
+        }
+    })();
 
     const supportedCurrencies = [
         { code: 'IQD', name: 'دينار عراقي (IQD)' },
@@ -2555,10 +2687,10 @@
             }
         }
         if (toggleBtn) {
-            toggleBtn.title = hideBalances ? 'إظهار الأرصدة' : 'إخفاء الأرصدة للخصوصية';
+            toggleBtn.title = hideBalances ? 'إظهار الأرصدة' : 'إخفاء الأرصدة (تُخفى تلقائياً بعد 5 دقائق)';
         }
         if (drawerBadge) {
-            drawerBadge.textContent = hideBalances ? 'مخفية 🙈' : 'ظاهرة 👁️';
+            drawerBadge.textContent = hideBalances ? 'مخفية 🙈' : localizeDigits('ظاهرة (5 د) 👁️');
         }
 
         ['total-balance', 'cash-balance', 'master-balance', 'total-savings', 'total-expense'].forEach(id => {
@@ -2567,12 +2699,91 @@
         });
     }
 
-    function togglePrivacyMode() {
-        hideBalances = !hideBalances;
-        try { localStorage.setItem('my_hide_balances', hideBalances ? 'true' : 'false'); } catch {}
+    function clearPrivacyAutoHideTimer() {
+        if (privacyAutoHideTimer) {
+            clearTimeout(privacyAutoHideTimer);
+            privacyAutoHideTimer = null;
+        }
+    }
+
+    function triggerAutoHideBalances(showNotice = true) {
+        clearPrivacyAutoHideTimer();
+        hideBalances = true;
+        privacyRevealedAt = null;
+        try {
+            localStorage.setItem('my_hide_balances', 'true');
+            localStorage.removeItem('my_privacy_reveal_at');
+        } catch {}
         updatePrivacyUI();
         render();
-        showAppFeedback(hideBalances ? 'تم إخفاء الأرصدة للخصوصية 🙈' : 'تم إظهار الأرصدة 👁️');
+        if (showNotice) {
+            showAppFeedback('تم إخفاء الأرصدة تلقائياً بعد مرور 5 دقائق 🔒');
+        }
+    }
+
+    function syncPrivacyAutoHideSchedule() {
+        clearPrivacyAutoHideTimer();
+        if (hideBalances) return;
+
+        const nowTs = Date.now();
+        if (!privacyRevealedAt) {
+            privacyRevealedAt = nowTs;
+            try { localStorage.setItem('my_privacy_reveal_at', String(privacyRevealedAt)); } catch {}
+        }
+
+        const elapsed = nowTs - privacyRevealedAt;
+        if (elapsed >= PRIVACY_AUTO_HIDE_MS) {
+            triggerAutoHideBalances(true);
+        } else {
+            const remaining = PRIVACY_AUTO_HIDE_MS - elapsed;
+            privacyAutoHideTimer = setTimeout(() => {
+                triggerAutoHideBalances(true);
+            }, remaining);
+        }
+    }
+
+    function togglePrivacyMode() {
+        if (!hideBalances) {
+            // إخفاء يدوي فوري
+            clearPrivacyAutoHideTimer();
+            hideBalances = true;
+            privacyRevealedAt = null;
+            try {
+                localStorage.setItem('my_hide_balances', 'true');
+                localStorage.removeItem('my_privacy_reveal_at');
+            } catch {}
+            updatePrivacyUI();
+            render();
+            showAppFeedback('تم إخفاء الأرصدة للخصوصية 🙈');
+        } else {
+            // كشف الأرصدة مع بدء عداد الإخفاء التلقائي بعد 5 دقائق
+            hideBalances = false;
+            privacyRevealedAt = Date.now();
+            try {
+                localStorage.setItem('my_hide_balances', 'false');
+                localStorage.setItem('my_privacy_reveal_at', String(privacyRevealedAt));
+            } catch {}
+            syncPrivacyAutoHideSchedule();
+            updatePrivacyUI();
+            render();
+            showAppFeedback('تم إظهار الأرصدة (ستُخفى تلقائياً بعد 5 دقائق) 👁️');
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !hideBalances) {
+            syncPrivacyAutoHideSchedule();
+        }
+    });
+
+    window.addEventListener('focus', () => {
+        if (!hideBalances) {
+            syncPrivacyAutoHideSchedule();
+        }
+    });
+
+    if (!hideBalances) {
+        syncPrivacyAutoHideSchedule();
     }
 
     function setActiveNavTab(tabName) {
@@ -3726,35 +3937,95 @@
         document.getElementById('transfer-amount').value = '';
     }
 
+    let lastDeletedTxRecord = null;
+    let undoToastTimer = null;
+
+    function showUndoToast(labelText) {
+        const toast = document.getElementById('undo-toast');
+        const textEl = document.getElementById('undo-toast-text');
+        const progressEl = document.getElementById('undo-toast-progress');
+        if (!toast || !textEl || !progressEl) return;
+
+        clearTimeout(undoToastTimer);
+        textEl.textContent = localizeDigits(labelText);
+
+        // Restart 4s progress animation cleanly
+        progressEl.style.animation = 'none';
+        void progressEl.offsetWidth;
+        progressEl.style.animation = 'undoCountdown 4s linear forwards';
+
+        toast.classList.add('visible');
+
+        undoToastTimer = setTimeout(() => {
+            hideUndoToast();
+        }, 4000);
+    }
+
+    function hideUndoToast() {
+        clearTimeout(undoToastTimer);
+        undoToastTimer = null;
+        const toast = document.getElementById('undo-toast');
+        if (toast) toast.classList.remove('visible');
+        lastDeletedTxRecord = null;
+    }
+
     function deleteTransaction(id) {
-        pendingTxToDelete = id;
-        const tx = transactions.find(t => t.id === id);
-        if (tx) {
-            document.getElementById('delete-confirm-desc').textContent = localizeDigits(`هل أنت متأكد من حذف معاملة "${tx.category}" بقيمة (${formatMoney(tx.amount)})؟`);
+        const txIndex = transactions.findIndex(t => t.id === id);
+        if (txIndex === -1) return;
+
+        const tx = transactions[txIndex];
+        let savingsDelta = 0;
+
+        if (tx.type === 'transfer') {
+            if (tx.transferType === 'to-savings') {
+                if (savingsBalance < tx.amount) {
+                    return showAppFeedback('لا يمكن حذف تحويل الادخار بعد استخدام جزء منه.');
+                }
+                savingsDelta = -tx.amount;
+            } else if (tx.transferType === 'from-savings') {
+                savingsDelta = tx.amount;
+            }
         }
-        openModalById('delete-confirm-modal');
+
+        savingsBalance += savingsDelta;
+        const [removedTx] = transactions.splice(txIndex, 1);
+
+        lastDeletedTxRecord = {
+            tx: { ...removedTx },
+            index: txIndex,
+            savingsDelta
+        };
+
+        saveData();
+        render();
+
+        const amountPreview = hideBalances ? '' : ` (${formatMoney(removedTx.amount)})`;
+        showUndoToast(`تم حذف "${removedTx.category}"${amountPreview}`);
+    }
+
+    function undoDeleteTransaction() {
+        if (!lastDeletedTxRecord) return;
+
+        const { tx, index, savingsDelta } = lastDeletedTxRecord;
+
+        // Ensure we don't duplicate if already present
+        if (!transactions.some(t => t.id === tx.id)) {
+            const insertAt = Math.min(Math.max(0, index), transactions.length);
+            transactions.splice(insertAt, 0, tx);
+            savingsBalance -= savingsDelta;
+        }
+
+        hideUndoToast();
+        saveData();
+        render();
+        showAppFeedback('تمت استعادة المعاملة ورصيد المحفظة ✅');
     }
 
     function confirmDeleteTransaction() {
-        if (pendingTxToDelete === null) return;
-        
-        const txIndex = transactions.findIndex(t => t.id === pendingTxToDelete);
-        if (txIndex !== -1) {
-            const tx = transactions[txIndex];
-            if (tx.type === 'transfer') {
-                if (tx.transferType === 'to-savings') {
-                    if (savingsBalance < tx.amount) return showAppFeedback('لا يمكن حذف تحويل الادخار بعد استخدام جزء منه.');
-                    savingsBalance -= tx.amount;
-                } else if (tx.transferType === 'from-savings') {
-                    savingsBalance += tx.amount;
-                }
-            }
-            transactions.splice(txIndex, 1);
-            saveData();
-            render();
+        if (pendingTxToDelete !== null) {
+            deleteTransaction(pendingTxToDelete);
+            pendingTxToDelete = null;
         }
-
-        pendingTxToDelete = null;
         closeModal('delete-confirm-modal');
     }
 
