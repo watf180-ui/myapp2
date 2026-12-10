@@ -157,11 +157,40 @@
             flex: 1;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 4px 16px 100px 16px;
+            padding: 4px 16px 115px 16px;
             overscroll-behavior-y: contain;
             touch-action: pan-y;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
+        }
+
+        .hero-balance-val, .wallet-box-val, .hero-mini-val, .tx-amount, .debt-summary-val, .debt-account-amount {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hero-eye-btn {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .hero-eye-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .privacy-masked {
+            letter-spacing: 2px;
+            opacity: 0.92;
         }
         .scrollable-content::-webkit-scrollbar { display: none; }
 
@@ -692,33 +721,124 @@
 
         .btn-del-tx:active { background: var(--light-red); color: var(--danger-red); }
 
-        /* Floating Action Button */
-        .fab-container {
+        /* Fixed Bottom Navigation Bar */
+        .bottom-nav {
             position: fixed;
-            bottom: 22px;
+            bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 100;
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1fr 1fr auto 1fr 1fr;
+            align-items: center;
+            padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px)) 8px;
+            z-index: 120;
+            box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.06);
         }
 
-        .fab-btn {
-            background: var(--primary-gradient);
-            color: #ffffff;
+        body.dark-mode .bottom-nav {
+            background: rgba(20, 20, 22, 0.92);
+            box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .bottom-nav-item {
+            background: transparent;
             border: none;
-            height: 54px;
-            padding: 0 26px;
-            border-radius: 99px;
-            font-size: 0.96rem;
+            color: var(--text-sub);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 4px 2px;
+            font-size: 0.69rem;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.18s ease, transform 0.14s ease;
+        }
+
+        .bottom-nav-item:active {
+            transform: scale(0.92);
+        }
+
+        .bottom-nav-item.active {
+            color: var(--primary-blue);
             font-weight: 800;
+        }
+
+        .bottom-nav-icon-wrap {
+            position: relative;
+            width: 26px;
+            height: 24px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            box-shadow: 0 10px 25px rgba(0, 122, 255, 0.38);
-            cursor: pointer;
-            transition: transform 0.18s ease;
+            justify-content: center;
         }
 
-        .fab-btn:active { transform: scale(0.94); }
+        .bottom-nav-badge {
+            position: absolute;
+            top: -4px;
+            left: -8px;
+            background: var(--danger-red);
+            color: #ffffff;
+            font-size: 0.62rem;
+            font-weight: 800;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 99px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid var(--card-bg);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bottom-nav-badge.goals {
+            background: var(--accent-green);
+        }
+
+        .bottom-nav-center-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: -24px;
+            padding: 0 6px;
+        }
+
+        .bottom-nav-fab {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            border: 3px solid var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.38);
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .bottom-nav-fab:active {
+            transform: scale(0.91);
+        }
+
+        .bottom-nav-fab-label {
+            font-size: 0.66rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin-top: 3px;
+        }
 
         /* Side Drawer */
         .drawer-overlay {
@@ -1392,6 +1512,10 @@
             <span>💱 العملة الافتراضية</span>
             <span class="drawer-item-badge" id="drawer-currency-badge">IQD</span>
         </div>
+        <div class="settings-subitem" onclick="togglePrivacyMode()">
+            <span>👁️ إخفاء الأرصدة للخصوصية</span>
+            <span class="drawer-item-badge" id="drawer-privacy-badge">إظهار</span>
+        </div>
         <div class="settings-subitem" onclick="openNumeralModal()">
             <span>🔢 نظام الأرقام</span>
             <span class="drawer-item-badge" id="drawer-numeral-badge">123</span>
@@ -1472,10 +1596,15 @@
         <!-- Hero Wallet Card -->
         <div class="hero-wallet-card">
             <div class="hero-top-row">
-                <span class="hero-label">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                    إجمالي الرصيد المتاح
-                </span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="hero-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        إجمالي الرصيد المتاح
+                    </span>
+                    <button type="button" class="hero-eye-btn" id="privacy-toggle-btn" onclick="togglePrivacyMode()" aria-label="إخفاء أو إظهار الأرصدة" title="إخفاء / إظهار الأرصدة">
+                        <svg id="privacy-eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
                 <div class="hero-top-actions">
                     <button class="hero-add-income-pill" onclick="openWalletTransferModal()" title="تحويل بين الكاش والماستر">
                         <span>⇄</span>
@@ -1593,13 +1722,45 @@
     </div>
 </div>
 
-<!-- Floating Action Button -->
-<div class="fab-container">
-    <button class="fab-btn" onclick="openExpenseModal()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>مصروف جديد</span>
+<!-- Fixed Bottom Navigation Bar -->
+<nav class="bottom-nav" id="bottom-nav" aria-label="التنقل السفلي">
+    <button type="button" class="bottom-nav-item active" id="nav-home" onclick="navigateToHome()">
+        <div class="bottom-nav-icon-wrap">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span>الرئيسية</span>
     </button>
-</div>
+
+    <button type="button" class="bottom-nav-item" id="nav-debts" onclick="navigateToDebts()">
+        <div class="bottom-nav-icon-wrap">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="bottom-nav-badge" id="nav-debts-badge">0</span>
+        </div>
+        <span>الديون</span>
+    </button>
+
+    <div class="bottom-nav-center-wrap">
+        <button type="button" class="bottom-nav-fab" onclick="openExpenseModal()" aria-label="إضافة مصروف جديد" title="مصروف جديد">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <span class="bottom-nav-fab-label">مصروف</span>
+    </div>
+
+    <button type="button" class="bottom-nav-item" id="nav-goals" onclick="navigateToGoals()">
+        <div class="bottom-nav-icon-wrap">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            <span class="bottom-nav-badge goals" id="nav-goals-badge">0</span>
+        </div>
+        <span>الأهداف</span>
+    </button>
+
+    <button type="button" class="bottom-nav-item" id="nav-reports" onclick="navigateToReports()">
+        <div class="bottom-nav-icon-wrap">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <span>التقارير</span>
+    </button>
+</nav>
 
 <!-- Modals -->
 <div class="modal" id="wallet-transfer-modal" onclick="closeModalOnOutsideClick(event, 'wallet-transfer-modal')">
@@ -2284,6 +2445,7 @@
     if (!Object.keys(monthlyBudgets).length && monthlyBudget > 0) { monthlyBudgets[currentMonthStr] = monthlyBudget; monthlyBudget = 0; }
 
     let isDarkMode = (() => { try { return localStorage.getItem('my_theme') === 'dark'; } catch { return false; } })();
+    let hideBalances = (() => { try { return localStorage.getItem('my_hide_balances') === 'true'; } catch { return false; } })();
 
     const supportedCurrencies = [
         { code: 'IQD', name: 'دينار عراقي (IQD)' },
@@ -2375,6 +2537,111 @@
         return localizeDigits(formatted);
     }
 
+    function formatDisplayMoney(value, options = {}) {
+        if (hideBalances) return '••••••';
+        return formatMoney(value, options);
+    }
+
+    function updatePrivacyUI() {
+        const eyeIcon = document.getElementById('privacy-eye-icon');
+        const toggleBtn = document.getElementById('privacy-toggle-btn');
+        const drawerBadge = document.getElementById('drawer-privacy-badge');
+
+        if (eyeIcon) {
+            if (hideBalances) {
+                eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+            } else {
+                eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        }
+        if (toggleBtn) {
+            toggleBtn.title = hideBalances ? 'إظهار الأرصدة' : 'إخفاء الأرصدة للخصوصية';
+        }
+        if (drawerBadge) {
+            drawerBadge.textContent = hideBalances ? 'مخفية 🙈' : 'ظاهرة 👁️';
+        }
+
+        ['total-balance', 'cash-balance', 'master-balance', 'total-savings', 'total-expense'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('privacy-masked', hideBalances);
+        });
+    }
+
+    function togglePrivacyMode() {
+        hideBalances = !hideBalances;
+        try { localStorage.setItem('my_hide_balances', hideBalances ? 'true' : 'false'); } catch {}
+        updatePrivacyUI();
+        render();
+        showAppFeedback(hideBalances ? 'تم إخفاء الأرصدة للخصوصية 🙈' : 'تم إظهار الأرصدة 👁️');
+    }
+
+    function setActiveNavTab(tabName) {
+        document.querySelectorAll('#bottom-nav .bottom-nav-item').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        const target = document.getElementById(`nav-${tabName}`);
+        if (target) target.classList.add('active');
+    }
+
+    function updateBottomNavBadges() {
+        const activeDebtsCount = debtAccounts.filter(acc => getAccountNetBalance(acc) !== 0).length;
+        const debtsBadge = document.getElementById('nav-debts-badge');
+        if (debtsBadge) {
+            if (activeDebtsCount > 0) {
+                debtsBadge.style.display = 'inline-flex';
+                debtsBadge.textContent = localizeDigits(activeDebtsCount);
+            } else {
+                debtsBadge.style.display = 'none';
+            }
+        }
+
+        const goalsBadge = document.getElementById('nav-goals-badge');
+        if (goalsBadge) {
+            if (goals.length > 0) {
+                goalsBadge.style.display = 'inline-flex';
+                goalsBadge.textContent = localizeDigits(goals.length);
+            } else {
+                goalsBadge.style.display = 'none';
+            }
+        }
+    }
+
+    function closeAllOpenModals() {
+        document.querySelectorAll('.modal').forEach(m => {
+            if (m.style.display === 'flex') m.style.display = 'none';
+        });
+        openOverlayStack = [];
+    }
+
+    function navigateToHome() {
+        closeDrawer();
+        closeAllOpenModals();
+        setActiveNavTab('home');
+        const scroller = document.getElementById('scrollContainer');
+        if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToDebts() {
+        closeDrawer();
+        closeAllOpenModals();
+        setActiveNavTab('debts');
+        openDebtsModal();
+    }
+
+    function navigateToGoals() {
+        closeDrawer();
+        closeAllOpenModals();
+        setActiveNavTab('goals');
+        openGoalsModal();
+    }
+
+    function navigateToReports() {
+        closeDrawer();
+        closeAllOpenModals();
+        setActiveNavTab('reports');
+        openYearReport();
+    }
+
     function pushOverlayState(type, id = null) {
         openOverlayStack.push({ type, id });
         history.pushState({ overlay: true }, "");
@@ -2390,6 +2657,8 @@
                 document.getElementById(last.id).style.display = 'none';
             }
         }
+        const anyModalOpen = Array.from(document.querySelectorAll('.modal')).some(m => m.style.display === 'flex');
+        if (!anyModalOpen) setActiveNavTab('home');
     });
 
     function showAppFeedback(msg) {
@@ -2887,6 +3156,7 @@
 
     function openYearReport() {
         closeDrawer();
+        setActiveNavTab('reports');
         document.getElementById('report-year').value = Number((document.getElementById('month-picker').value || currentMonthStr).slice(0, 4));
         renderYearReport();
         openModalById('year-report-modal');
@@ -3149,8 +3419,8 @@
             cycleRangeEl.textContent = localizeDigits(`يبدأ يوم ${paydayStartDay} (${bounds.startKey} ⬅️ ${bounds.endKey})`);
         }
 
-        spentAmountEl.innerText = formatMoney(selectedMonthExpense);
-        budgetAmountEl.innerText = activeBudget ? formatMoney(activeBudget) : localizeDigits("غير محددة");
+        spentAmountEl.innerText = formatDisplayMoney(selectedMonthExpense);
+        budgetAmountEl.innerText = activeBudget ? formatDisplayMoney(activeBudget) : localizeDigits("غير محددة");
 
         if (activeBudget <= 0) {
             progressBar.style.width = '0%';
@@ -3171,8 +3441,8 @@
         }
         if (remainingTextEl) {
             remainingTextEl.textContent = remaining >= 0
-                ? localizeDigits(`المتبقي من الميزانية: ${formatMoney(remaining)}`)
-                : localizeDigits(`تجاوز الميزانية بمقدار: ${formatMoney(Math.abs(remaining))}`);
+                ? localizeDigits(`المتبقي من الميزانية: ${formatDisplayMoney(remaining)}`)
+                : localizeDigits(`تجاوز الميزانية بمقدار: ${formatDisplayMoney(Math.abs(remaining))}`);
             remainingTextEl.style.color = remaining >= 0 ? 'var(--text-sub)' : 'var(--danger-red)';
         }
 
@@ -3216,6 +3486,8 @@
         if (modal && modal.style.display === 'flex') {
             modal.style.display = 'none';
         }
+        const anyModalOpen = Array.from(document.querySelectorAll('.modal')).some(m => m.style.display === 'flex');
+        if (!anyModalOpen) setActiveNavTab('home');
     }
 
     function openIncomeModal() {
@@ -3231,11 +3503,13 @@
 
     function openGoalsModal() { 
         closeDrawer();
+        setActiveNavTab('goals');
         renderGoals(); 
         openModalById('goals-modal'); 
     }
     function openDebtsModal() { 
         closeDrawer();
+        setActiveNavTab('debts');
         renderDebts(); 
         openModalById('debts-modal'); 
     }
@@ -4410,7 +4684,7 @@
         donut.replaceChildren();
         const center = document.createElement('span');
         center.className = 'chart-center';
-        center.textContent = total ? formatMoney(total, { maximumFractionDigits: 0 }) : 'لا مصاريف';
+        center.textContent = total ? formatDisplayMoney(total, { maximumFractionDigits: 0 }) : 'لا مصاريف';
         donut.appendChild(center);
         if (!total) {
             donut.style.background = 'conic-gradient(var(--surface-soft) 0 100%)';
@@ -4426,7 +4700,7 @@
                 const color = colors[index % colors.length];
                 const key = document.createElement('div'); key.className = 'chart-legend-item';
                 const swatch = document.createElement('span'); swatch.style.cssText = `width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:${color};`;
-                const name = document.createElement('span'); name.textContent = `${label} · ${formatMoney(expenseDataMap[label], { maximumFractionDigits: 0 })}`;
+                const name = document.createElement('span'); name.textContent = `${label} · ${formatDisplayMoney(expenseDataMap[label], { maximumFractionDigits: 0 })}`;
                 key.append(swatch, name); legend.appendChild(key);
                 return `${color} ${start}% ${cursor}%`;
             });
@@ -4437,12 +4711,14 @@
     function render() {
         updateTopPaydayCounter();
         updateDrawerSettingsBadges();
+        updatePrivacyUI();
+        updateBottomNavBadges();
 
         const balances = getWalletBalances();
-        document.getElementById('total-balance').textContent = formatMoney(balances.total);
-        document.getElementById('cash-balance').textContent = formatMoney(balances.cash);
-        document.getElementById('master-balance').textContent = formatMoney(balances.master);
-        document.getElementById('total-savings').textContent = formatMoney(savingsBalance);
+        document.getElementById('total-balance').textContent = formatDisplayMoney(balances.total);
+        document.getElementById('cash-balance').textContent = formatDisplayMoney(balances.cash);
+        document.getElementById('master-balance').textContent = formatDisplayMoney(balances.master);
+        document.getElementById('total-savings').textContent = formatDisplayMoney(savingsBalance);
 
         const selectedMonth = document.getElementById('month-picker').value || currentMonthStr;
         const bounds = getFinancialMonthBounds(selectedMonth);
@@ -4467,7 +4743,7 @@
 
         const monthExpenses = transactions.filter(t => t.type === 'expense' && isDateInFinancialMonth(t.date, selectedMonth));
         const totalExpenseMonth = monthExpenses.reduce((sum, t) => sum + t.amount, 0);
-        document.getElementById('total-expense').textContent = formatMoney(totalExpenseMonth);
+        document.getElementById('total-expense').textContent = formatDisplayMoney(totalExpenseMonth);
 
         updateBudgetUI(totalExpenseMonth);
         checkBudgetNotification(selectedMonth, totalExpenseMonth);
@@ -4506,7 +4782,7 @@
             headerDiv.className = 'date-group-header';
             headerDiv.innerHTML = `
                 <span>${localizeDigits(date)}</span>
-                ${dayExpenseTotal > 0 ? `<span class="date-group-total">${formatMoney(dayExpenseTotal)}</span>` : ''}
+                ${dayExpenseTotal > 0 ? `<span class="date-group-total">${formatDisplayMoney(dayExpenseTotal)}</span>` : ''}
             `;
 
             const txGroup = document.createElement('div');
@@ -4549,7 +4825,7 @@
                         </div>
                     </div>
                     <div class="tx-right">
-                        <span class="tx-amount ${amountClass}">${sign}${formatMoney(t.amount)}</span>
+                        <span class="tx-amount ${amountClass}">${hideBalances ? '••••••' : sign + formatMoney(t.amount)}</span>
                         <button class="btn-del-tx" onclick="deleteTransaction(${t.id})" aria-label="حذف">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                         </button>
