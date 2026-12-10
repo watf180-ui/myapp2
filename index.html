@@ -1973,19 +1973,6 @@
     </div>
 </div>
 
-<div class="modal" id="category-delete-confirm-modal" onclick="closeModalOnOutsideClick(event, 'category-delete-confirm-modal')">
-    <div class="modal-content">
-        <h3 style="color:var(--danger-red);">تأكيد حذف الفئة 🗂️</h3>
-        <p id="category-delete-confirm-desc" style="font-size:0.85rem; color:var(--text-sub); text-align:center; margin-bottom:20px; line-height:1.6;">
-            هل أنت متأكد من حذف هذه الفئة؟
-        </p>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-            <button class="btn-primary" style="background:var(--danger-red);" onclick="confirmDeleteCategory()">نعم، حذف الفئة 🗑️</button>
-            <button class="btn-primary" style="background:var(--surface-soft); color:var(--text-main); border:1px solid var(--border-color);" onclick="closeModal('category-delete-confirm-modal')">إلغاء</button>
-        </div>
-    </div>
-</div>
-
 <div class="modal" id="payday-modal" onclick="closeModalOnOutsideClick(event, 'payday-modal')">
     <div class="modal-content">
         <h3>📅 تحديد بداية الشهر المالي</h3>
@@ -2295,6 +2282,19 @@
         </div>
 
         <div id="category-tree" style="max-height:230px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
+    </div>
+</div>
+
+<div class="modal" id="category-delete-confirm-modal" style="z-index: 360;" onclick="closeModalOnOutsideClick(event, 'category-delete-confirm-modal')">
+    <div class="modal-content">
+        <h3 style="color:var(--danger-red);">تأكيد حذف الفئة 🗂️</h3>
+        <p id="category-delete-confirm-desc" style="font-size:0.85rem; color:var(--text-sub); text-align:center; margin-bottom:20px; line-height:1.6;">
+            هل أنت متأكد من حذف هذه الفئة؟
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn-primary" style="background:var(--danger-red);" onclick="confirmDeleteCategory()">نعم، حذف الفئة 🗑️</button>
+            <button class="btn-primary" style="background:var(--surface-soft); color:var(--text-main); border:1px solid var(--border-color);" onclick="closeModal('category-delete-confirm-modal')">إلغاء</button>
+        </div>
     </div>
 </div>
 
@@ -3687,8 +3687,14 @@
         localStorage.setItem(key, 'true');
     }
 
+    let topModalZIndex = 310;
+
     function openModalById(id) {
-        document.getElementById(id).style.display = 'flex';
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        topModalZIndex += 5;
+        modal.style.zIndex = String(topModalZIndex);
+        modal.style.display = 'flex';
         pushOverlayState('modal', id);
     }
 
@@ -3698,7 +3704,10 @@
             modal.style.display = 'none';
         }
         const anyModalOpen = Array.from(document.querySelectorAll('.modal')).some(m => m.style.display === 'flex');
-        if (!anyModalOpen) setActiveNavTab('home');
+        if (!anyModalOpen) {
+            topModalZIndex = 310;
+            setActiveNavTab('home');
+        }
     }
 
     function openIncomeModal() {
