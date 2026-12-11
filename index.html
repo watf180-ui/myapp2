@@ -1731,7 +1731,7 @@
     </ul>
 </div>
 
-<input type="file" id="import-file" style="display:none" onchange="importData(event)" accept=".json">
+<input type="file" id="import-file" style="display:none" onchange="importData(event)">
 
 <div class="mobile-container">
     <!-- Header -->
@@ -3587,13 +3587,21 @@
     function exportData() {
         closeDrawer();
         const fullBackup = createBackupSnapshot();
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullBackup, null, 2));
+        const json = JSON.stringify(fullBackup, null, 2);
+        const fileName = `expenses_backup_${today}.json`;
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
         const downloadAnchor = document.createElement('a');
-        downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute("download", `expenses_backup_${today}.json`);
+        downloadAnchor.href = url;
+        downloadAnchor.download = fileName;
+        downloadAnchor.style.display = 'none';
         document.body.appendChild(downloadAnchor);
         downloadAnchor.click();
-        downloadAnchor.remove();
+        setTimeout(() => {
+            downloadAnchor.remove();
+            URL.revokeObjectURL(url);
+        }, 4000);
+        showAppFeedback('تم تصدير النسخة الاحتياطية: ' + fileName);
     }
 
     function importData(event) {
