@@ -1079,6 +1079,69 @@
             to { transform: translateY(0); }
         }
 
+        /* Full-page screens (bottom nav tabs) */
+        .modal.full-page {
+            top: 0;
+            bottom: var(--nav-h, 76px);
+            align-items: stretch;
+            justify-content: center;
+            background: var(--bg-color);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            z-index: 110 !important;
+        }
+
+        .modal.full-page .modal-content {
+            max-width: 440px;
+            max-height: none;
+            height: 100%;
+            border-radius: 0;
+            box-shadow: none;
+            background: var(--bg-color);
+            padding: 0 16px 36px 16px;
+            animation: pageIn 0.22s ease-out;
+        }
+
+        .modal.full-page .modal-content::before { display: none; }
+
+        .modal.full-page .modal-content > h3 {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--bg-color);
+            margin: 0 -16px 14px -16px;
+            padding: calc(14px + env(safe-area-inset-top, 0px)) 56px 12px 56px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-close-btn {
+            position: absolute;
+            top: calc(9px + env(safe-area-inset-top, 0px));
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .modal.full-page #debts-accounts-list,
+        .modal.full-page #year-report-list {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .modal-content h3 {
             font-size: 1.08rem;
             font-weight: 800;
@@ -2056,9 +2119,9 @@
     </div>
 </div>
 
-<div class="modal" id="goals-modal" onclick="closeModalOnOutsideClick(event, 'goals-modal')">
+<div class="modal full-page" id="goals-modal" onclick="closeModalOnOutsideClick(event, 'goals-modal')">
     <div class="modal-content">
-        <h3>أهداف الادخار 🎯</h3>
+        <h3><button type="button" class="page-close-btn" onclick="closeModal('goals-modal')" aria-label="رجوع">✕</button> أهداف الادخار 🎯</h3>
         <div style="background:var(--light-blue); color:var(--primary-blue); padding:11px 14px; border-radius:var(--radius-md); font-size:0.82rem; font-weight:800; display:flex; justify-content:space-between; margin-bottom:12px;">
             <span>رصيد الادخار غير الموزع:</span>
             <span id="goals-unallocated-savings" style="direction:ltr;">0</span>
@@ -2090,9 +2153,9 @@
     </div>
 </div>
 
-<div class="modal" id="debts-modal" onclick="closeModalOnOutsideClick(event, 'debts-modal')">
+<div class="modal full-page" id="debts-modal" onclick="closeModalOnOutsideClick(event, 'debts-modal')">
     <div class="modal-content">
-        <h3>الديون وحسابات الأشخاص 📝</h3>
+        <h3><button type="button" class="page-close-btn" onclick="closeModal('debts-modal')" aria-label="رجوع">✕</button> الديون وحسابات الأشخاص 📝</h3>
 
         <div class="debt-summary-grid">
             <div class="debt-summary-box to-me">
@@ -2328,9 +2391,9 @@
     </div>
 </div>
 
-<div class="modal" id="year-report-modal" onclick="closeModalOnOutsideClick(event, 'year-report-modal')">
+<div class="modal full-page" id="year-report-modal" onclick="closeModalOnOutsideClick(event, 'year-report-modal')">
     <div class="modal-content">
-        <h3>التقرير السنوي 📊</h3>
+        <h3><button type="button" class="page-close-btn" onclick="closeModal('year-report-modal')" aria-label="رجوع">✕</button> التقرير السنوي 📊</h3>
         <div style="display:flex;gap:8px;align-items:center;margin:12px 0;">
             <label for="report-year" style="font-weight:700;font-size:0.85rem;">السنة:</label>
             <input type="number" id="report-year" min="2000" max="2100" style="flex:1;">
@@ -3686,6 +3749,14 @@
         new Notification('مصاريفي · ' + title, { body: localizeDigits(`المصروف ${formatMoney(spent)} من ميزانية ${formatMoney(budget)}.`) });
         localStorage.setItem(key, 'true');
     }
+
+    function syncNavHeight() {
+        const nav = document.getElementById('bottom-nav');
+        if (nav) document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+    }
+    window.addEventListener('load', syncNavHeight);
+    window.addEventListener('resize', syncNavHeight);
+    syncNavHeight();
 
     let topModalZIndex = 310;
 
